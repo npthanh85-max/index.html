@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ứng dụng hỗ trợ viết đoạn văn cho học sinh — Bản tô màu chú giải HTML/CSS/JS</title>
+<style>
+  :root{ --r:12px; --s:14px; --html:#22c55e; --css:#3b82f6; --js:#f59e0b; }
+  *{ box-sizing:border-box; }
+  body{ font-family:Segoe UI, Arial, system-ui, -apple-system, "Noto Sans", "Helvetica Neue", sans-serif;
+        max-width: 980px; margin: 24px auto; padding: 0 12px; line-height: 1.55; color:#0f172a; background:#f8fafc;}
+  .legend{ background:#fff; border:1px dashed var(--css); border-radius: var(--r); padding:12px; margin-bottom:12px; font-size:14px; }
+  .pill{ display:inline-flex; align-items:center; gap:6px; border:1px solid #cbd5e1; border-radius:999px; padding:2px 8px; background:#fff; margin-right:6px; }
+  .dot{ width:10px; height:10px; border-radius:999px; display:inline-block; }
+  .d-html{ background:var(--html); } .d-css{ background:var(--css); } .d-js{ background:var(--js); }
+  .card{ background:#fff; border:1px solid #e5e7eb; border-radius: var(--r); padding:16px; margin:12px 0; box-shadow:0 2px 6px rgba(0,0,0,.05); }
+  h1{ font-size:22px; margin:8px 0 6px; }
+  label{ display:inline-block; margin:4px 0; }
+  select, textarea, input[type="number"]{ padding:9px 10px; border-radius:10px; border:1px solid #d1d5db; background:#fff; }
+  textarea{ width:100%; min-height:64px; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start; }
+  .grow{ flex:1 1 320px; }
+  .btn{ padding:10px 14px; border-radius:10px; border:1px solid #d1d5db; cursor:pointer; background:#fff; position:relative; }
+  .btn.primary{ border-color:#3b82f6; }
+  .btn:active{ transform: translateY(1px); }
+  .badge{ display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid #d1d5db; background:#fff; margin-left:8px; font-size:12px;}
+  .progress{ height:10px; background:#e5e7eb; border-radius:999px; overflow:hidden; }
+  .progress>div{ height:100%; background:#3b82f6; width:0%; transition: width .2s ease; }
+  .muted{ color:#6b7280; font-size:12px; }
+  .toggle{ appearance:none; width:40px; height:22px; background:#e5e7eb; border-radius:999px; position:relative; outline:none; cursor:pointer; vertical-align:middle;}
+  .toggle:checked{ background:#3b82f6; }
+  .toggle::after{ content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; background:#fff; border-radius:50%; transition:.15s; }
+  .toggle:checked::after{ left:21px; }
+  .goal{ font-weight:600; }
+  .callout{ font-size:12px; padding:6px 8px; border-radius:8px; border:1px dashed #cbd5e1; background:#f9fafb; display:inline-block; margin-top:6px;}
+  .hl-html{ outline:2px solid var(--html); outline-offset:3px; }
+  .hl-js  { outline:2px dashed var(--js); outline-offset:3px; }
+  .hl-css { box-shadow:0 0 0 2px var(--css) inset; }
+  .tip{ font-size:11px; color:#475569; }
+  .footer-note{ font-size:12px; color:#64748b; text-align:center; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="legend card hl-css">
+  <div class="pill"><span class="dot d-html"></span><b>HTML</b> = khung & nội dung</div>
+  <div class="pill"><span class="dot d-css"></span><b>CSS</b> = trang trí & bố cục</div>
+  <div class="pill"><span class="dot d-js"></span><b>JS</b> = tương tác & logic</div>
+  <div class="tip">Gợi ý dạy học: chỉ cho HS thấy nơi nào là HTML (khung), CSS (màu/bo góc), JS (nút bấm hoạt động).</div>
+</div>
+<header class="card hl-html">
+  <h1>Ứng dụng hỗ trợ viết đoạn văn cho học sinh</h1>
+  <div class="row">
+    <label>Kiểu đoạn:
+      <select id="mode">
+        <option value="mieuta">Miêu tả</option>
+        <option value="tusu">Tự sự</option>
+        <option value="bieucam">Biểu cảm</option>
+        <option value="nghiluan">Nghị luận</option>
+      </select>
+    </label>
+    <label> Số ý (1–12):
+      <input type="number" id="ideaCount" min="1" max="12" value="8">
+    </label>
+    <label> Mục tiêu:
+      <span class="badge goal" id="goal">8 câu • ≥120 từ</span>
+    </label>
+  </div>
+  <div class="row">
+    <label class="muted">Tự thêm dấu kết câu <input id="optPunct" class="toggle" type="checkbox" checked></label>
+    <label class="muted">Viết hoa đầu câu <input id="optCap" class="toggle" type="checkbox" checked></label>
+  </div>
+  <div class="callout"><span class="dot d-js"></span> Khi đổi các lựa chọn trên, <b>JS</b> sẽ cập nhật phần bên dưới theo thời gian thực.</div>
+</header>
+<section id="inputs" class="hl-html"></section>
+<section class="card hl-html">
+  <button class="btn primary hl-js" id="join">Ghép đoạn</button>
+  <button class="btn hl-js" id="copy">Sao chép</button>
+  <button class="btn hl-js" id="download">Tải .txt</button>
+  <button class="btn hl-js" id="print">In</button>
+  <button class="btn hl-js" id="clear">Làm mới</button>
+  <div class="callout"><span class="dot d-html"></span> Nút là <b>HTML</b>; <span class="dot d-js"></span> <b>JS</b> biến thành hành động khi bấm.</div>
+</section>
+<section class="card hl-html">
+  <div class="row">
+    <div><strong>Kết quả:</strong> <span id="stats">0 từ • 0 câu</span></div>
+  </div>
+  <div class="progress hl-css" style="margin:8px 0 10px"><div id="bar"></div></div>
+  <textarea id="result" placeholder="Đoạn văn sẽ hiển thị ở đây..."></textarea>
+  <div class="muted" style="margin-top:8px">Mục tiêu dung lượng có thể đổi trong phần JS.</div>
+</section>
+<script>
+const options = { addPunctuation:true, capitalize:true, maxIdeas:12, targetSent:8, targetWords:120 };
+const connectors = {
+  mieuta:["Trước hết,","Ngay từ cái nhìn đầu tiên,","Nhắc đến,","Tiếp đó,","Hơn nữa,","Cuối cùng,"],
+  tusu:["Ban đầu,","Tiếp theo,","Sau đó,","Đồng thời,","Cuối cùng,"],
+  bieucam:["Thật vậy,","Có lẽ,","Dường như,","Biết bao,","Ước gì,","Cuối cùng,"],
+  nghiluan:["Trước hết,","Bên cạnh đó,","Hơn nữa,","Tuy nhiên,","Do vậy,","Từ đó,"]
+};
+const container=document.getElementById('inputs');
+const ideaCountEl=document.getElementById('ideaCount');
+const goalEl=document.getElementById('goal');
+const optPunctEl=document.getElementById('optPunct');
+const optCapEl=document.getElementById('optCap');
+function buildInputs(){
+  container.innerHTML='';
+  const mode=document.getElementById('mode').value;
+  const count=Math.max(1, Math.min(options.maxIdeas, parseInt(ideaCountEl.value||'8',10)));
+  for(let i=1;i<=count;i++){
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML=`
+      <div><strong>Ý ${i}</strong></div>
+      <div class="row">
+        <select class="conn">
+          ${connectors[mode].map(x=>`<option>${x}</option>`).join('')}
+          <option value="">(không dùng từ nối)</option>
+        </select>
+        <textarea class="sent grow" placeholder="Viết câu cho ý ${i}..."></textarea>
+      </div>`;
+    container.appendChild(card);
+  }
+  goalEl.textContent = `${options.targetSent} câu • ≥${options.targetWords} từ`;
+  optPunctEl.checked = options.addPunctuation;
+  optCapEl.checked   = options.capitalize;
+}
+function normalize(text){
+  if(!text) return "";
+  let s=text.trim().replace(/\s+/g,' ');
+  s=s.replace(/\s+([.,;:!?…])/g,'$1');
+  s=s.replace(/([.,;:!?…])(?!\s|$)/g,'$1 ');
+  s=s.trim();
+  if(optPunctEl.checked && !/[.!?…]$/.test(s)) s=s+'.';
+  if(optCapEl.checked) s=s.charAt(0).toUpperCase()+s.slice(1);
+  return s;
+}
+function joinParagraph(){
+  const cards=[...document.querySelectorAll('#inputs .card')];
+  const parts=[];
+  cards.forEach(c=>{
+    const conn=c.querySelector('.conn').value;
+    const txt=c.querySelector('.sent').value;
+    const norm=normalize(txt);
+    if(norm) parts.push((conn?conn+' ':'')+norm);
+  });
+  const paragraph=parts.join(' ').trim();
+  document.getElementById('result').value=paragraph;
+  const words=paragraph?paragraph.trim().split(/\s+/).length:0;
+  const sents=paragraph?paragraph.split(/[.!?…]/).filter(x=>x.trim().length>0).length:0;
+  document.getElementById('stats').innerText=`${words} từ • ${sents} câu`;
+  const pct=Math.min(100, Math.round((sents/options.targetSent)*100));
+  document.getElementById('bar').style.width=pct+'%';
+}
+function copyResult(){ navigator.clipboard.writeText(document.getElementById('result').value); alert('Đã sao chép đoạn văn!'); }
+function downloadTxt(){ const blob=new Blob([document.getElementById('result').value],{type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='doan_van.txt'; a.click(); }
+function printPage(){ window.print(); }
+function clearAll(){ buildInputs(); document.getElementById('result').value=''; document.getElementById('stats').innerText='0 từ • 0 câu'; document.getElementById('bar').style.width='0%'; }
+document.getElementById('mode').addEventListener('change', buildInputs);
+ideaCountEl.addEventListener('change', buildInputs);
+document.getElementById('join').addEventListener('click', joinParagraph);
+document.getElementById('copy').addEventListener('click', copyResult);
+document.getElementById('download').addEventListener('click', downloadTxt);
+document.getElementById('print').addEventListener('click', printPage);
+document.getElementById('clear').addEventListener('click', clearAll);
+buildInputs();
+</script>
+<p class="footer-note">Bản tô màu chú giải: HTML (khung) • CSS (giao diện) • JS (tương tác).</p>
+</body>
+</html>
